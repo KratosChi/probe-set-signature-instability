@@ -27,6 +27,7 @@ data/      instructions for obtaining the two input matrices (not redistributed 
 | `code/01_stability_analysis.py` | Within-method stability (Kuncheva, Jaccard), between-method agreement and selection multiplicity for both cohorts. Writes `results_A.json`, `results_B.json`. |
 | `code/02_subtype_and_classification.py` | Per-subtype one-versus-rest stability, class separability (silhouette), and cross-validated classification performance. Writes `results_perclass.json`, `results_perf.json`. |
 | `code/03_lasso_revision_analysis.py` | Added at revision: counts non-zero LASSO coefficients per fit and re-tunes the L1 penalty by inner five-fold cross-validation. Writes `lasso_rev_A.json`, `lasso_rev_B.json`. |
+| `code/05_kuncheva_design_correct_null.py` | Added at the editorial check: derives the chance-overlap expectation implied by the two-stage design (prefilter recomputed per subsample) by computing the exact candidate-set intersection for all 435 subsample pairs, and re-expresses every stability value against it. Writes `results_kuncheva_null.json`. |
 | `code/04_review_statistics.py` | Added at revision: reproduces every statistic reported in the response to reviewers, including the Kuncheva recomputation with P = 2,000, bootstrap confidence intervals and the Nadeau–Bengio corrected t-test. Reads the JSON files only — no input data needed. |
 | `code/fig1_workflow.py` | Figure 1 (study design). |
 | `code/fig23_stability_agreement.py` | Figures 2 and 3. |
@@ -44,6 +45,7 @@ python code/01_stability_analysis.py
 python code/02_subtype_and_classification.py
 python code/03_lasso_revision_analysis.py
 python code/04_review_statistics.py        # runs from results/ alone
+python code/05_kuncheva_design_correct_null.py
 python code/fig23_stability_agreement.py
 python code/fig45_subtype_accuracy.py
 ```
@@ -67,6 +69,17 @@ All results are plain JSON.
 | `results_perf.json` | Balanced accuracy and macro-F1 per algorithm, including all 15 individual fold scores. |
 | `results_stats.json` | Correlations and tests reported in Results 3.5. |
 | `lasso_rev_A.json`, `lasso_rev_B.json` | Non-zero coefficient counts, selected penalties and stability under fixed versus tuned C. |
+| `selections_A.json`, `selections_B.json` | Top-100 probe-set selection from every algorithm in every one of the 30 subsamples, per cohort; the input to the subsample-level bootstrap. |
+| `results_boot_stability.json` | Mean Kuncheva index, pairwise SD and 95% percentile confidence interval from the subsample-level bootstrap, for all 40 cells. |
+| `results_kuncheva_null.json` | Candidate-set overlap across subsample pairs, the design-correct chance expectation at each signature size, and every stability value recomputed against it. |
+
+## Reproducibility note
+
+Note on reproducibility: `LogisticRegression(solver='liblinear')` draws a random permutation
+during coordinate descent and its seed was not fixed in the original run. It is fixed in
+`06_capture_selections.py`. Repeating the analysis changed the LASSO Kuncheva index in GSE28497
+by 0.016 at k = 10 and by no more than 0.001 at k = 25, 50 and 100, left GSE71935 unchanged, and
+altered no rank order.
 
 ## Software
 
